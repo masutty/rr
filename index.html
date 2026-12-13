@@ -9,10 +9,20 @@
 </style>
 <a id="open" href="#">Redirecting…</a>
 <script>
-  const to = new URLSearchParams(location.search).get("to");
-  if (to && to.startsWith("roblox://")) {
-    document.getElementById("open").href = to;
-    location.href = to;
+  // ?type=share&code=X                    -> roblox://navigation/share_links?code=X&type=Server
+  // ?type=privateserver&place=ID&code=X   -> roblox://experiences/start?placeId=ID&linkCode=X
+  const q = new URLSearchParams(location.search);
+  const type = q.get("type");
+  const code = q.get("code") ?? "";
+  const place = q.get("place") ?? "";
+  let uri = null;
+  if (/^[\w-]+$/.test(code)) {
+    if (type === "share") uri = `roblox://navigation/share_links?code=${code}&type=Server`;
+    else if (type === "privateserver" && /^\d+$/.test(place)) uri = `roblox://experiences/start?placeId=${place}&linkCode=${code}`;
+  }
+  if (uri) {
+    document.getElementById("open").href = uri;
+    location.href = uri;
   }
 </script>
 </html>
