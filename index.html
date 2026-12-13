@@ -4,17 +4,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redirecting…</title>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-content: center; text-align: center; font: 16px system-ui, sans-serif; color: #555; background: #fff; }
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 24px; box-sizing: border-box; font: 16px/1.5 system-ui, sans-serif; color: #555; background: #fff; }
+  #redirect { text-align: center; }
+  #about { max-width: 560px; }
   p { margin: 4px 0; }
+  #about p { margin: 12px 0; }
   small { color: #888; }
   a { color: inherit; }
+  code { font-size: 14px; background: #f3f3f3; padding: 1px 4px; border-radius: 3px; word-break: break-all; }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
 </style>
-<p>Redirecting…</p>
-<p><small>If you weren't redirected, <a id="open" href="#">click here</a>.</small></p>
+<div id="redirect" hidden>
+  <p>Redirecting…</p>
+  <p><small>If you weren't redirected, <a id="open" href="#">click here</a>.</small></p>
+</div>
+<div id="about" hidden>
+  <p>This page opens a Roblox link straight in the Roblox app, through the <code>roblox://</code> handler, without loading the Roblox website first.</p>
+  <p>Since a Roblox update, opening some Roblox web links launches Roblox twice. The second launch forces a rejoin. Going straight to the handler launches it once.</p>
+  <p>Share links are also faster here: the Roblox website has to load and resolve the code before it opens the app.</p>
+  <ul>
+    <li><code>?type=share&amp;code=CODE</code>: a share link (<code>roblox.com/share?code=CODE</code>)</li>
+    <li><code>?type=experience&amp;place=ID&amp;code=CODE</code>: a private server</li>
+    <li><code>?type=experience&amp;place=ID</code>: a public server</li>
+  </ul>
+</div>
 <script>
   // ?type=share&code=X                    -> roblox://navigation/share_links?code=X&type=Server
   // ?type=experience&place=ID&code=X      -> roblox://experiences/start?placeId=ID&linkCode=X
   // ?type=experience&place=ID             -> roblox://experiences/start?placeId=ID (public server)
+  // Anything else shows what this page is for.
   const q = new URLSearchParams(location.search);
   const type = q.get("type");
   const code = q.get("code");
@@ -27,8 +46,12 @@
     uri = `roblox://experiences/start?placeId=${place}` + (code === null ? "" : `&linkCode=${code}`);
   }
   if (uri) {
+    document.getElementById("redirect").hidden = false;
     document.getElementById("open").href = uri;
     location.href = uri;
+  } else {
+    document.title = "rr";
+    document.getElementById("about").hidden = false;
   }
 </script>
 </html>
