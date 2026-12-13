@@ -15,6 +15,12 @@
   .nowrap { white-space: nowrap; }
   ul { padding-left: 20px; }
   li { margin: 6px 0; }
+  form { display: flex; gap: 8px; margin: 20px 0 8px; }
+  input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; color: #333; }
+  button { font: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid #ccc; border-radius: 4px; background: #f6f6f6; color: #333; cursor: pointer; }
+  button:hover { background: #eee; }
+  #result { display: flex; gap: 8px; }
+  #error { color: #b33; font-size: 14px; }
 </style>
 <div id="redirect" hidden>
   <p>Redirecting…</p>
@@ -22,6 +28,15 @@
 </div>
 <div id="about" hidden>
   <p>Opens a Roblox link straight in the Roblox app, through the <code class="nowrap">roblox://</code> handler. Share links open faster than through the Roblox website, which has to resolve the code first.</p>
+  <form id="convert">
+    <input id="link" type="text" placeholder="roblox.com/share?code=… or roblox.com/games/…" autocomplete="off" spellcheck="false">
+    <button>Convert</button>
+  </form>
+  <div id="result" hidden>
+    <input id="output" type="text" readonly>
+    <button id="copy" type="button">Copy</button>
+  </div>
+  <p id="error" hidden></p>
   <ul>
     <li><code>?type=share&amp;code=CODE</code>: a share link (<code>roblox.com/share?code=CODE</code>)</li>
     <li><code>?type=experience&amp;place=ID&amp;code=CODE</code>: a private server</li>
@@ -52,5 +67,78 @@
     document.title = "rr";
     document.getElementById("about").hidden = false;
   }
+
+  // --- Converter: a Roblox link -> an rr link, or an error ---
+  const ROBLOX_HOSTS = ["roblox.com", "www.roblox.com", "web.roblox.com"];
+  const CODE_RE = /^[\w-]+$/;
+  const PLACE_RE = /^\d+$/;
+
+  /** Query parameter lookup that ignores case (Roblox links use privateServerLinkCode, privateserverlinkcode...). */
+  const param = (url, name) => {
+    for (const [k, v] of url.searchParams) if (k.toLowerCase() === name.toLowerCase()) return v;
+    return null;
+  };
+
+  /** Returns { query } for a valid link, or { error } explaining why it is not one. */
+  function toQuery(raw) {
+    const text = raw.trim();
+    if (!text) return { error: "Paste a Roblox link." };
+    let url;
+    try {
+      url = new URL(/^[a-z][\w+.-]*:/i.test(text) ? text : `https://${text}`);
+    } catch {
+      return { error: "That is not a link." };
+    }
+
+    let type, place = null, code = null;
+    if (url.protocol === "roblox:") {
+      // roblox://navigation/share_links?code=X  |  roblox://experiences/start?placeId=ID&linkCode=X
+      const path = (url.host + url.pathname).replace(/\/+$/, "").toLowerCase();
+      if (path === "navigation/share_links") { type = "share"; code = param(url, "code"); }
+      else if (path === "experiences/start") { type = "experience"; place = param(url, "placeId"); code = param(url, "linkCode"); }
+      else return { error: "Unknown roblox:// link." };
+    } else if (url.protocol === "https:" || url.protocol === "http:") {
+      if (!ROBLOX_HOSTS.includes(url.hostname.toLowerCase())) return { error: "Not a roblox.com link." };
+      const path = url.pathname.replace(/\/+$/, "").toLowerCase();
+      const game = path.match(/^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/games\/(\d+)(?:\/|$)/);
+      if (path === "/share") {
+        const shareType = param(url, "type");
+        if (shareType && shareType.toLowerCase() !== "server") return { error: "This share link is not a server link." };
+        type = "share"; code = param(url, "code");
+      } else if (path === "/games/start") {
+        type = "experience"; place = param(url, "placeId"); code = param(url, "linkCode");
+      } else if (game) {
+        type = "experience"; place = game[1]; code = param(url, "privateServerLinkCode");
+      } else {
+        return { error: "Not a share or game link." };
+      }
+    } else {
+      return { error: "Not a Roblox link." };
+    }
+
+    if (type === "share") {
+      if (!code) return { error: "The share link has no code." };
+      if (!CODE_RE.test(code)) return { error: "The share code is invalid." };
+      return { query: `type=share&code=${code}` };
+    }
+    if (!place || !PLACE_RE.test(place)) return { error: "The game id is invalid." };
+    if (code !== null && !CODE_RE.test(code)) return { error: "The server code is invalid." };
+    return { query: `type=experience&place=${place}` + (code ? `&code=${code}` : "") };
+  }
+
+  const $ = (id) => document.getElementById(id);
+  $("convert").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const { query, error } = toQuery($("link").value);
+    $("result").hidden = !query;
+    $("error").hidden = !error;
+    if (query) $("output").value = `${location.origin}${location.pathname}?${query}`;
+    else $("error").textContent = error;
+  });
+  $("copy").addEventListener("click", async () => {
+    await navigator.clipboard.writeText($("output").value);
+    $("copy").textContent = "Copied";
+    setTimeout(() => ($("copy").textContent = "Copy"), 1200);
+  });
 </script>
 </html>
