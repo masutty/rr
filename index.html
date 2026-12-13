@@ -11,12 +11,14 @@
 <script>
   // ?type=share&code=X                    -> roblox://navigation/share_links?code=X&type=Server
   // ?type=privateserver&place=ID&code=X   -> roblox://experiences/start?placeId=ID&linkCode=X
+  // ?type=experience&place=ID             -> roblox://experiences/start?placeId=ID
   const q = new URLSearchParams(location.search);
   const type = q.get("type");
   const code = q.get("code") ?? "";
   const place = q.get("place") ?? "";
   let uri = null;
-  if (/^[\w-]+$/.test(code)) {
+  if (type === "experience" && /^\d+$/.test(place)) uri = `roblox://experiences/start?placeId=${place}`;
+  else if (/^[\w-]+$/.test(code)) {
     if (type === "share") uri = `roblox://navigation/share_links?code=${code}&type=Server`;
     else if (type === "privateserver" && /^\d+$/.test(place)) uri = `roblox://experiences/start?placeId=${place}&linkCode=${code}`;
   }
