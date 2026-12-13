@@ -11,6 +11,8 @@
   #about p { margin: 12px 0; }
   small { color: #888; }
   a { color: inherit; }
+  a.contact { color: #1a6fd6; text-decoration: none; }
+  a.contact:hover { text-decoration: underline; }
   code { font-size: 14px; background: #f3f3f3; padding: 1px 4px; border-radius: 3px; word-break: break-all; }
   .nowrap { white-space: nowrap; }
   ul { padding-left: 20px; }
@@ -27,7 +29,9 @@
   <p><small>If you weren't redirected, <a id="open" href="#">click here</a>.</small></p>
 </div>
 <div id="about" hidden>
-  <p>Opens a Roblox link straight in the Roblox app, through the <code class="nowrap">roblox://</code> handler. Share links open faster than through the Roblox website, which has to resolve the code first.</p>
+  <p>hi. this is just a proxy for <code class="nowrap">roblox://</code> links<br>
+  it usually joins faster than launching the roblox website<br>
+  if you have any problem <a class="contact" href="https://discord.com/users/188851299255713792" target="_blank" rel="noopener">dm me on discord</a></p>
   <form id="convert">
     <input id="link" type="text" placeholder="roblox.com/share?code=… or roblox.com/games/…" autocomplete="off" spellcheck="false">
     <button>Convert</button>
