@@ -13,17 +13,18 @@
 <p><small>If you weren't redirected, <a id="open" href="#">click here</a>.</small></p>
 <script>
   // ?type=share&code=X                    -> roblox://navigation/share_links?code=X&type=Server
-  // ?type=privateserver&place=ID&code=X   -> roblox://experiences/start?placeId=ID&linkCode=X
-  // ?type=experience&place=ID             -> roblox://experiences/start?placeId=ID
+  // ?type=experience&place=ID&code=X      -> roblox://experiences/start?placeId=ID&linkCode=X
+  // ?type=experience&place=ID             -> roblox://experiences/start?placeId=ID (public server)
   const q = new URLSearchParams(location.search);
   const type = q.get("type");
-  const code = q.get("code") ?? "";
+  const code = q.get("code");
   const place = q.get("place") ?? "";
+  const validCode = code !== null && /^[\w-]+$/.test(code);
   let uri = null;
-  if (type === "experience" && /^\d+$/.test(place)) uri = `roblox://experiences/start?placeId=${place}`;
-  else if (/^[\w-]+$/.test(code)) {
-    if (type === "share") uri = `roblox://navigation/share_links?code=${code}&type=Server`;
-    else if (type === "privateserver" && /^\d+$/.test(place)) uri = `roblox://experiences/start?placeId=${place}&linkCode=${code}`;
+  if (type === "share" && validCode) {
+    uri = `roblox://navigation/share_links?code=${code}&type=Server`;
+  } else if (type === "experience" && /^\d+$/.test(place) && (code === null || validCode)) {
+    uri = `roblox://experiences/start?placeId=${place}` + (code === null ? "" : `&linkCode=${code}`);
   }
   if (uri) {
     document.getElementById("open").href = uri;
