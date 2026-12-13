@@ -12,6 +12,7 @@
   small { color: #888; }
   a { color: inherit; }
   code { font-size: 14px; background: #f3f3f3; padding: 1px 4px; border-radius: 3px; word-break: break-all; }
+  .nowrap { white-space: nowrap; }
   ul { padding-left: 20px; }
   li { margin: 6px 0; }
 </style>
@@ -20,9 +21,7 @@
   <p><small>If you weren't redirected, <a id="open" href="#">click here</a>.</small></p>
 </div>
 <div id="about" hidden>
-  <p>This page opens a Roblox link straight in the Roblox app, through the <code>roblox://</code> handler, without loading the Roblox website first.</p>
-  <p>Since a Roblox update, opening some Roblox web links launches Roblox twice. The second launch forces a rejoin. Going straight to the handler launches it once.</p>
-  <p>Share links are also faster here: the Roblox website has to load and resolve the code before it opens the app.</p>
+  <p>Opens a Roblox link straight in the Roblox app, through the <code class="nowrap">roblox://</code> handler. Share links open faster than through the Roblox website, which has to resolve the code first.</p>
   <ul>
     <li><code>?type=share&amp;code=CODE</code>: a share link (<code>roblox.com/share?code=CODE</code>)</li>
     <li><code>?type=experience&amp;place=ID&amp;code=CODE</code>: a private server</li>
